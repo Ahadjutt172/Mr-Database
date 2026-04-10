@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1 Database | Futuristic SIM Lookup</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg: #050608;
+    --card: rgba(16, 20, 28, 0.7);
+    --accent: #00f2ff;
+    --accent-glow: rgba(0, 242, 255, 0.2);
+    --text: #e1e1e1;
+    --text-muted: #888;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { 
+    font-family: 'Outfit', sans-serif; 
+    background-color: var(--bg); 
+    color: var(--text);
+    background-image: radial-gradient(circle at 50% 50%, #0c1a2c 0%, #050608 100%);
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    overflow-x: hidden;
+}
+
+/* Glassmorphism Classes */
+.glass { background: var(--card); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.05); }
+
+.container { max-width: 600px; margin: 0 auto; padding: 20px; width: 100%; }
+
+/* Header */
+header { padding: 40px 0; text-align: center; }
+.logo { font-size: 2.5rem; font-weight: 800; letter-spacing: -1px; text-transform: uppercase; color: #fff; }
+.logo span { color: var(--accent); text-shadow: 0 0 20px var(--accent-glow); }
+.sub-logo { font-size: 0.7rem; color: var(--accent); letter-spacing: 0.3em; text-transform: uppercase; margin-top: 5px; }
+
+/* Search Area */
+.search-container { position: relative; margin-top: 30px; }
+.search-input { 
+    width: 100%; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1);
+    padding: 20px; border-radius: 12px; color: #fff; font-family: 'Space Mono', monospace;
+    font-size: 1.1rem; outline: none; transition: 0.3s;
+}
+.search-input:focus { border-color: var(--accent); box-shadow: 0 0 15px var(--accent-glow); }
+
+.search-btn { 
+    width: 100%; padding: 18px; margin-top: 15px; background: var(--accent);
+    color: #000; border: none; border-radius: 12px; font-weight: 800;
+    cursor: pointer; transition: 0.3s; text-transform: uppercase; letter-spacing: 0.1em;
+}
+.search-btn:hover { background: #fff; box-shadow: 0 0 20px var(--accent-glow); }
+
+/* Animation Scanning Line */
+.loader-box { text-align: center; padding: 40px; display: none; }
+.scan-line { height: 2px; width: 100%; background: var(--accent); box-shadow: 0 0 10px var(--accent); animation: scan 1.5s infinite linear; }
+@keyframes scan { 0% { transform: translateY(-50px); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(50px); opacity: 0; } }
+
+/* Results */
+.result-card { margin-top: 20px; padding: 25px; border-radius: 16px; border-left: 4px solid var(--accent); }
+.info-item { display: flex; justify-content: space-between; margin-bottom: 15px; }
+.label { color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; }
+.value { font-family: 'Space Mono', monospace; font-size: 1rem; color: #fff; }
+
+footer { margin-top: auto; padding: 30px; text-align: center; color: var(--text-muted); font-size: 0.8rem; }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+
+<header>
+    <div class="logo">MR <span>Database</span></div>
+    <div class="sub-logo">Advanced SIM Identity Tracker</div>
+</header>
+
+<main class="container">
+    <div class="search-container">
+        <input type="text" id="phoneInput" class="search-input" placeholder="Enter Mobile Number (0300...)" maxlength="13">
+        <button class="search-btn" id="searchBtn" onclick="doSearch()">Initialize Trace</button>
+    </div>
+
+    <!-- Loading Animation -->
+    <div id="loadingState" class="loader-box">
+        <div class="scan-line"></div>
+        <p style="margin-top: 20px; font-family: 'Space Mono'; letter-spacing: 2px;">SCANNING DATABASE...</p>
+    </div>
+
+    <div id="resultArea"></div>
+</main>
+
+<footer>
+    <p>Powered by Advanced Encryption Layer</p>
+    <p>Developed by <strong>MR Ahad</strong></p>
+</footer>
+
+<script>
+const API_URL = 'https://famofc.site/api/database.php';
+
+async function doSearch() {
+    const num = document.getElementById('phoneInput').value.replace(/[-\s]/g, '').trim();
+    if(!num) return;
+
+    const btn = document.getElementById('searchBtn');
+    const loading = document.getElementById('loadingState');
+    const resultArea = document.getElementById('resultArea');
+
+    btn.disabled = true;
+    btn.textContent = 'Processing...';
+    loading.style.display = 'block';
+    resultArea.innerHTML = '';
+
+    try {
+        const res = await fetch(API_URL + '?number=' + encodeURIComponent(num));
+        const data = await res.json();
+
+        loading.style.display = 'none';
+        btn.disabled = false;
+        btn.textContent = 'Initialize Trace';
+
+        if(data.success && data.data && data.data.records_count > 0) {
+            data.data.records.forEach(rec => {
+                resultArea.innerHTML += `
+                    <div class="result-card glass">
+                        <div class="info-item"><span class="label">Full Name</span><span class="value">${rec.full_name}</span></div>
+                        <div class="info-item"><span class="label">CNIC</span><span class="value">${rec.cnic}</span></div>
+                        <div class="info-item"><span class="label">Address</span><span class="value">${rec.address}</span></div>
+                    </div>
+                `;
+            });
+        } else {
+            resultArea.innerHTML = `<div class="glass" style="padding:20px; text-align:center; margin-top:20px;">No signal found for this ID.</div>`;
+        }
+    } catch(e) {
+        loading.style.display = 'none';
+        btn.disabled = false;
+        btn.textContent = 'Initialize Trace';
+        alert('Connection Error');
+    }
+}
+</script>
+</body>
+</html>
