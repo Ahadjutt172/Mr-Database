@@ -32,13 +32,22 @@ body {
 .container { max-width: 600px; margin: 0 auto; padding: 20px; width: 100%; }
 
 /* Header */
-header { padding: 40px 0; text-align: center; }
+header { padding: 40px 0 10px 0; text-align: center; } /* Padding adjusted for ad */
 .logo { font-size: 2.5rem; font-weight: 800; letter-spacing: -1px; text-transform: uppercase; color: #fff; }
 .logo span { color: var(--accent); text-shadow: 0 0 20px var(--accent-glow); }
 .sub-logo { font-size: 0.7rem; color: var(--accent); letter-spacing: 0.3em; text-transform: uppercase; margin-top: 5px; }
 
+/* Ad Styling */
+.ad-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 20px 0;
+    min-height: 55px; /* Ad load hone tak space reserve rakhega */
+}
+
 /* Search Area */
-.search-container { position: relative; margin-top: 30px; }
+.search-container { position: relative; margin-top: 10px; }
 .search-input { 
     width: 100%; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1);
     padding: 20px; border-radius: 12px; color: #fff; font-family: 'Space Mono', monospace;
@@ -76,12 +85,24 @@ footer { margin-top: auto; padding: 30px; text-align: center; color: var(--text-
 </header>
 
 <main class="container">
+    
+    <div class="ad-wrapper">
+        <script type="text/javascript">
+            atOptions = {
+                'key' : '0e2a2b8d0e66d227c48c5264dd1df51d',
+                'format' : 'iframe',
+                'height' : 50,
+                'width' : 320,
+                'params' : {}
+            };
+        </script>
+        <script src="https://www.highperformanceformat.com/0e2a2b8d0e66d227c48c5264dd1df51d/invoke.js"></script>
+    </div>
     <div class="search-container">
         <input type="text" id="phoneInput" class="search-input" placeholder="Enter Mobile Number (0300...)" maxlength="13">
         <button class="search-btn" id="searchBtn" onclick="doSearch()">Initialize Trace</button>
     </div>
 
-    <!-- Loading Animation -->
     <div id="loadingState" class="loader-box">
         <div class="scan-line"></div>
         <p style="margin-top: 20px; font-family: 'Space Mono'; letter-spacing: 2px;">SCANNING DATABASE...</p>
